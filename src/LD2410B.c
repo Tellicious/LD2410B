@@ -62,23 +62,28 @@
 
 /* Private Functions ---------------------------------------------------------*/
 
+/* Byte-wise little-endian access: no alignment or host-endianness assumptions */
 static inline uint8_t writeU32Le(uint8_t* buf, uint32_t val) {
-    *(uint32_t*)buf = val;
+    buf[0] = (uint8_t)val;
+    buf[1] = (uint8_t)(val >> 8);
+    buf[2] = (uint8_t)(val >> 16);
+    buf[3] = (uint8_t)(val >> 24);
     return sizeof(uint32_t);
 }
 
 static inline uint8_t writeU16Le(uint8_t* buf, uint16_t val) {
-    *(uint16_t*)buf = val;
+    buf[0] = (uint8_t)val;
+    buf[1] = (uint8_t)(val >> 8);
     return sizeof(uint16_t);
 }
 
 static inline uint8_t readU32Le(const uint8_t* buf, uint32_t* val) {
-    *val = *(const uint32_t*)buf;
+    *val = (uint32_t)buf[0] | ((uint32_t)buf[1] << 8) | ((uint32_t)buf[2] << 16) | ((uint32_t)buf[3] << 24);
     return sizeof(uint32_t);
 }
 
 static inline uint8_t readU16Le(const uint8_t* buf, uint16_t* val) {
-    *val = *(const uint16_t*)buf;
+    *val = (uint16_t)((uint16_t)buf[0] | (uint16_t)((uint16_t)buf[1] << 8));
     return sizeof(uint16_t);
 }
 

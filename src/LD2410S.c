@@ -71,23 +71,28 @@
 
 /* Private helpers -----------------------------------------------------------*/
 
+/* Byte-wise little-endian access: no alignment or host-endianness assumptions */
 static inline uint8_t writeU32Le(uint8_t* buf, uint32_t val) {
-    *(uint32_t*)buf = val;
+    buf[0] = (uint8_t)val;
+    buf[1] = (uint8_t)(val >> 8);
+    buf[2] = (uint8_t)(val >> 16);
+    buf[3] = (uint8_t)(val >> 24);
     return (uint8_t)sizeof(uint32_t);
 }
 
 static inline uint8_t writeU16Le(uint8_t* buf, uint16_t val) {
-    *(uint16_t*)buf = val;
+    buf[0] = (uint8_t)val;
+    buf[1] = (uint8_t)(val >> 8);
     return (uint8_t)sizeof(uint16_t);
 }
 
 static inline uint8_t readU32Le(const uint8_t* buf, uint32_t* val) {
-    *val = *(const uint32_t*)buf;
+    *val = (uint32_t)buf[0] | ((uint32_t)buf[1] << 8) | ((uint32_t)buf[2] << 16) | ((uint32_t)buf[3] << 24);
     return (uint8_t)sizeof(uint32_t);
 }
 
 static inline uint8_t readU16Le(const uint8_t* buf, uint16_t* val) {
-    *val = *(const uint16_t*)buf;
+    *val = (uint16_t)((uint16_t)buf[0] | (uint16_t)((uint16_t)buf[1] << 8));
     return (uint8_t)sizeof(uint16_t);
 }
 
@@ -95,7 +100,7 @@ static LD2410S_Status_t buildHeader(uint8_t* buffer, uint16_t size, uint16_t dat
     if (!buffer) {
         return LD2410S_ERROR_NULL_PTR;
     }
-    if (size < (uint16_t)(dataLen + 10U)) {
+    if (size < dataLen + 10U) {
         return LD2410S_ERROR_BUFFER_TOO_SMALL;
     }
     writeU32Le(buffer, LD2410S_FRAME_HEADER_CMD);
@@ -126,7 +131,7 @@ static LD2410S_Status_t verifyCmdFrame(const uint8_t* buffer, uint16_t size, uin
     if (dataLen < 2U) {
         return LD2410S_ERROR_INVALID_LENGTH;
     }
-    if (size < (uint16_t)(dataLen + 10U)) {
+    if (size < dataLen + 10U) {
         return LD2410S_ERROR_INVALID_SIZE;
     }
 
@@ -554,7 +559,7 @@ LD2410S_Status_t LD2410S_parseRadarData(const uint8_t* buffer, uint16_t size, LD
     if (dataLen < (1U + 1U + 2U + 2U + 64U)) { /* data_type + state + dist + reserved + energy = 70 */
         return LD2410S_ERROR_INVALID_LENGTH;
     }
-    if (size < (uint16_t)(dataLen + 10U)) {
+    if (size < dataLen + 10U) {
         return LD2410S_ERROR_INVALID_SIZE;
     }
 
